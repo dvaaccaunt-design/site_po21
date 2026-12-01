@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Аудирование 2</title>
+<style>
+  :root {
+    --bg: #f5f7fb; --card: #ffffff; --text: #1d2433; --muted: #5d6679;
+    --accent: #2457d6; --accent-text: #ffffff; --border: #dde2ee;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #12151c; --card: #1b2030; --text: #eef1f8; --muted: #a2abc0;
+      --accent: #6c93ff; --accent-text: #10152a; --border: #2b3248;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh; display: grid; place-items: center;
+    padding: 20px; background: var(--bg); color: var(--text);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  main {
+    width: 100%; max-width: 480px; background: var(--card);
+    border: 1px solid var(--border); border-radius: 16px; padding: 28px 22px;
+  }
+  h1 { margin: 0 0 6px; font-size: 1.5rem; line-height: 1.25; }
+  p { margin: 0 0 22px; color: var(--muted); line-height: 1.5; }
+  audio { width: 100%; margin-bottom: 26px; }
+  .btn {
+    display: block; text-align: center; text-decoration: none;
+    background: var(--accent); color: var(--accent-text);
+    font-weight: 600; font-size: 1.05rem; padding: 15px 18px; border-radius: 12px;
+  }
+  .btn:focus-visible, audio:focus-visible { outline: 3px solid var(--text); outline-offset: 2px; }
+</style>
+</head>
+<body>
+<main>
+
+  <!-- ============ ЗДЕСЬ МЕНЯЕТЕ ============ -->
+  <!-- 1. Название -->
+  <h1>Аудирование 2</h1>
+
+  <!-- 2. Подсказка для ученика (можно удалить строку целиком) -->
+  <p>Прослушайте запись, затем пройдите тест.</p>
+
+  <!-- 3. Аудиофайл: положите его в папку audio и впишите имя файла -->
+  <audio controls preload="metadata" src="audio/audio-2.mp3">
+    Ваш браузер не поддерживает воспроизведение аудио.
+  </audio>
+
+  <!-- 4. Ссылка на тест: вставьте вместо https://... -->
+  <a class="btn" href="file:///C:/Users/sakpo/Downloads/test_tavlai.html" target="_blank" rel="noopener">Пройти тест</a>
+  <!-- ======================================= -->
+
+</main>
+</body>
+</html>
