@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Викторина: Михаил Белуш</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    background: linear-gradient(135deg, #1a2a3a 0%, #2c3e50 100%);
+    min-height: 100vh;
+    padding: 20px;
+    color: #333;
+  }
+  .container {
+    max-width: 700px;
+    margin: 0 auto;
+  }
+  header {
+    text-align: center;
+    color: #fff;
+    padding: 25px 15px;
+    background: rgba(220, 53, 69, 0.25);
+    border: 1px solid rgba(255,255,255,0.15);
+    border-radius: 14px;
+    margin-bottom: 20px;
+  }
+  header h1 { font-size: 26px; margin-bottom: 8px; }
+  header p { font-size: 14px; opacity: 0.85; }
+  .scorebar {
+    text-align: center;
+    color: #fff;
+    background: rgba(0,0,0,0.3);
+    border-radius: 10px;
+    padding: 10px;
+    font-size: 17px;
+    font-weight: 600;
+    margin-bottom: 18px;
+  }
+  .question {
+    background: #fff;
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 16px;
+    box-shadow: 0 4px 14px rgba(0,0,0,0.25);
+  }
+  .question h2 { font-size: 17px; margin-bottom: 14px; line-height: 1.4; }
+  .question h2 .num { color: #c0392b; margin-right: 6px; }
+  .option {
+    display: block;
+    width: 100%;
+    text-align: left;
+    padding: 13px 16px;
+    margin-bottom: 10px;
+    font-size: 15.5px;
+    background: #f4f6f8;
+    border: 2px solid #d5dbe1;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .option:hover:not(:disabled) { background: #e8eef4; border-color: #9db4c8; }
+  .option:disabled { cursor: default; }
+  .option.correct { background: #d4edda; border-color: #28a745; font-weight: 700; }
+  .option.wrong   { background: #f8d7da; border-color: #dc3545; }
+  .option .mark { font-weight: 900; margin-right: 8px; }
+  .feedback {
+    display: none;
+    margin-top: 10px;
+    padding: 10px 14px;
+    border-radius: 8px;
+    font-size: 14.5px;
+  }
+  .feedback.good { display: block; background: #d4edda; color: #155724; }
+  .feedback.bad  { display: block; background: #f8d7da; color: #721c24; }
+  .result {
+    display: none;
+    text-align: center;
+    background: #fff;
+    border-radius: 12px;
+    padding: 30px 20px;
+    box-shadow: 0 4px 14px rgba(0,0,0,0.25);
+  }
+  .result h2 { margin-bottom: 10px; font-size: 24px; }
+  .result .big { font-size: 34px; font-weight: 800; color: #c0392b; margin-bottom: 10px; }
+  .result p { font-size: 16px; margin-bottom: 18px; }
+  .btn-restart {
+    padding: 13px 34px;
+    font-size: 17px;
+    font-weight: 700;
+    color: #fff;
+    background: #c0392b;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+  }
+  .btn-restart:hover { background: #a93226; }
+  footer {
+    text-align: center;
+    color: rgba(255,255,255,0.7);
+    font-size: 13px;
+    margin-top: 22px;
+    padding-bottom: 10px;
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <h1>Орлёнок из Руды Липичанской</h1>
+    <p>Викторина о Михаиле Белуше — юном партизане-герое отряда «Октябрь»</p>
+  </header>
+
+  <div class="scorebar">Правильных ответов: <span id="score">0</span> из 4</div>
+
+  <div id="quiz"></div>
+
+  <div class="result" id="result">
+    <h2>Викторина завершена!</h2>
+    <div class="big" id="finalScore"></div>
+    <p id="finalMsg"></p>
+    <button class="btn-restart" onclick="restart()">Пройти ещё раз</button>
+  </div>
+
+  <footer>Памяти юных героев-партизан Беларуси</footer>
+</div>
+
+<script>
+const questions = [
+  {
+    text: "Михаил Белуш вступил в партизанский отряд «Октябрь», когда ему исполнилось 15 лет.",
+    options: ["Верно", "Неверно"],
+    answer: 0
+  },
+  {
+    text: "За время борьбы в партизанском отряде Михаил пустил под откос пять вражеских эшелонов.",
+    options: ["Верно", "Неверно"],
+    answer: 1,
+    explanation: "Он пустил под откос восемь эшелонов."
+  },
+  {
+    text: "Свой последний бой и подвиг Михаил Белуш совершил в 16-летнем возрасте 16 июня 1944 года.",
+    options: ["Верно", "Неверно"],
+    answer: 0
+  },
+  {
+    text: "За смелость в партизанском отряде Михаила Белуша прозвали Соколом.",
+    options: ["Верно", "Неверно"],
+    answer: 1,
+    explanation: "Его прозвали Орлёнком."
+  }
+];
+
+let score = 0, answered = 0;
+
+function render() {
+  score = 0; answered = 0;
+  document.getElementById("score").textContent = "0";
+  document.getElementById("result").style.display = "none";
+  const quiz = document.getElementById("quiz");
+  quiz.style.display = "block";
+  quiz.innerHTML = "";
+  questions.forEach((q, qi) => {
+    const block = document.createElement("div");
+    block.className = "question";
+    let html = "<h2><span class='num'>" + (qi + 1) + ".</span>" + q.text + "</h2>";
+    q.options.forEach((opt, oi) => {
+      html += "<button class='option' data-q='" + qi + "' data-o='" + oi + "'><span class='mark'></span>" + opt + "</button>";
+    });
+    html += "<div class='feedback' id='fb-" + qi + "'></div>";
+    block.innerHTML = html;
+    quiz.appendChild(block);
+  });
+  quiz.querySelectorAll(".option").forEach(btn => {
+    btn.addEventListener("click", function() { choose(this); });
+  });
+}
+
+function choose(btn) {
+  const qi = +btn.dataset.q, oi = +btn.dataset.o;
+  const q = questions[qi];
+  const buttons = document.querySelectorAll(".option[data-q='" + qi + "']");
+  buttons.forEach(b => b.disabled = true);
+  const fb = document.getElementById("fb-" + qi);
+  if (oi === q.answer) {
+    btn.classList.add("correct");
+    btn.querySelector(".mark").textContent = "✓";
+    fb.className = "feedback good";
+    fb.textContent = "Правильно!";
+    score++;
+  } else {
+    btn.classList.add("wrong");
+    btn.querySelector(".mark").textContent = "✗";
+    const right = buttons[q.answer];
+    right.classList.add("correct");
+    right.querySelector(".mark").textContent = "✓";
+    fb.className = "feedback bad";
+    fb.textContent = "Неправильно. " + (q.explanation || ("Правильный ответ: " + q.options[q.answer] + "."));
+  }
+  answered++;
+  document.getElementById("score").textContent = score;
+  if (answered === questions.length) finish();
+}
+
+function finish() {
+  const quiz = document.getElementById("quiz");
+  quiz.style.display = "none";
+  const res = document.getElementById("result");
+  res.style.display = "block";
+  document.getElementById("finalScore").textContent = score + " из 4";
+  let msg;
+  if (score === 4) msg = "Отлично! Вы отлично помните историю Орлёнка.";
+  else if (score === 3) msg = "Хороший результат! Ещё чуть-чуть — и всё верно.";
+  else if (score === 2) msg = "Неплохо, но часть фактов стоит вспомнить.";
+  else msg = "Перечитайте рассказ о Михаиле Белуше и попробуйте снова.";
+  document.getElementById("finalMsg").textContent = msg;
+}
+
+function restart() { render(); window.scrollTo(0, 0); }
+
+render();
+</script>
+</body>
+</html>

@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Тест: Валентин Тавлай</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    background: linear-gradient(160deg, #1a2a3a 0%, #2c3e50 50%, #3a5169 100%);
+    min-height: 100vh;
+    display: flex; justify-content: center; align-items: flex-start;
+    padding: 30px 15px;
+    color: #eef2f7;
+  }
+  .container { max-width: 720px; width: 100%; }
+  .header {
+    text-align: center;
+    background: rgba(255,255,255,0.07);
+    border: 1px solid rgba(255,255,255,0.15);
+    border-radius: 18px;
+    padding: 28px 22px;
+    margin-bottom: 22px;
+  }
+  .header h1 { font-size: 1.7em; margin-bottom: 10px; color: #ffd97a; }
+  .header p { font-size: 1em; line-height: 1.55; color: #cfd9e4; }
+  .score-bar {
+    position: sticky; top: 10px; z-index: 10;
+    text-align: center;
+    background: rgba(20,32,45,0.92);
+    border: 1px solid rgba(255,255,255,0.2);
+    border-radius: 12px;
+    padding: 10px;
+    margin-bottom: 18px;
+    font-size: 1.05em; font-weight: 600;
+    backdrop-filter: blur(4px);
+  }
+  .question {
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.15);
+    border-radius: 14px;
+    padding: 20px;
+    margin-bottom: 16px;
+    transition: border-color 0.3s;
+  }
+  .question.solved-true  { border-color: #4caf7d; }
+  .question.solved-false { border-color: #d16060; }
+  .q-text { font-size: 1.08em; line-height: 1.5; margin-bottom: 14px; font-weight: 600; }
+  .q-num { color: #ffd97a; margin-right: 6px; }
+  .answers { display: flex; gap: 12px; flex-wrap: wrap; }
+  .ans-btn {
+    flex: 1; min-width: 130px;
+    padding: 12px 10px;
+    font-size: 1em; font-weight: 600;
+    color: #eef2f7;
+    background: rgba(255,255,255,0.10);
+    border: 2px solid rgba(255,255,255,0.25);
+    border-radius: 10px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .ans-btn:hover { background: rgba(255,255,255,0.2); }
+  .ans-btn:disabled { cursor: default; }
+  .ans-btn.correct { background: #2e7d54; border-color: #7fe0a8; color: #fff; }
+  .ans-btn.wrong   { background: #a63c3c; border-color: #ff9c9c; color: #fff; }
+  .ans-btn.dim     { opacity: 0.45; }
+  .feedback { margin-top: 12px; font-size: 0.98em; line-height: 1.45; display: none; border-radius: 8px; padding: 10px 12px; }
+  .feedback.show { display: block; }
+  .feedback.ok  { background: rgba(76,175,125,0.18); border: 1px solid rgba(76,175,125,0.5); }
+  .feedback.bad { background: rgba(209,96,96,0.15); border: 1px solid rgba(209,96,96,0.5); }
+  .result {
+    display: none;
+    text-align: center;
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.2);
+    border-radius: 16px;
+    padding: 30px 20px;
+    margin-top: 10px;
+  }
+  .result.show { display: block; }
+  .result h2 { font-size: 1.5em; margin-bottom: 12px; }
+  .result .big { font-size: 2.6em; font-weight: 800; color: #ffd97a; margin-bottom: 12px; }
+  .result p { color: #cfd9e4; line-height: 1.5; margin-bottom: 20px; }
+  .restart {
+    padding: 13px 30px;
+    font-size: 1.05em; font-weight: 700;
+    color: #1a2a3a;
+    background: #ffd97a;
+    border: none; border-radius: 10px;
+    cursor: pointer;
+    transition: transform 0.15s, box-shadow 0.15s;
+  }
+  .restart:hover { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(0,0,0,0.35); }
+  .footer { text-align: center; margin-top: 24px; font-size: 0.9em; color: rgba(238,242,247,0.55); font-style: italic; }
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <h1>Валентин Тавлай — поэт и разведчик</h1>
+    <p>Тест по рассказу о поэте и подпольщике из Барановичей, авторе журнала «Краты» и разведчике под псевдонимом «Горный». Отвечайте — результат появится сразу после выбора.</p>
+  </div>
+
+  <div class="score-bar" id="scoreBar">Правильных ответов: <span id="score">0</span> из 4</div>
+
+  <div id="quiz"></div>
+
+  <div class="result" id="result">
+    <h2>Тест завершён!</h2>
+    <div class="big" id="finalScore"></div>
+    <p id="finalMsg"></p>
+    <button class="restart" onclick="restart()">Пройти ещё раз</button>
+  </div>
+
+  <div class="footer">Памяти Валентина Тавлая (1914–1947)</div>
+</div>
+
+<script>
+const questions = [
+  {
+    text: "Валентин Тавлай родился в 1914 году в Барановичах, а вырос на Слонимщине.",
+    answer: true,
+    explain: "Верно: он родился в 1914 году в Барановичах и вырос на Слонимщине."
+  },
+  {
+    text: "В виленской тюрьме Лукишки Тавлай выпускал легальный литературный журнал.",
+    answer: false,
+    explain: "Неверно: журнал «Краты» был нелегальным, а стихи он слагал в уме."
+  },
+  {
+    text: "В годы Великой Отечественной войны Тавлай стал разведчиком на Новогрудчине под псевдонимом «Горный».",
+    answer: true,
+    explain: "Верно: он создал подпольную группу и добывал для партизан важные сведения под псевдонимом «Горный»."
+  },
+  {
+    text: "После Победы Тавлай помогал создавать музей Янки Купалы и прожил больше сорока лет.",
+    answer: false,
+    explain: "Неверно: музей Янки Купалы он действительно помогал создавать в Минске, но прожил всего 33 года."
+  }
+];
+
+let score = 0, answered = 0;
+
+function render() {
+  const quiz = document.getElementById('quiz');
+  quiz.innerHTML = '';
+  questions.forEach((q, i) => {
+    const div = document.createElement('div');
+    div.className = 'question';
+    div.id = 'q' + i;
+    div.innerHTML =
+      '<div class="q-text"><span class="q-num">' + (i+1) + '.</span>' + q.text + '</div>' +
+      '<div class="answers">' +
+        '<button class="ans-btn" id="t' + i + '" onclick="answer(' + i + ', true)">Верно</button>' +
+        '<button class="ans-btn" id="f' + i + '" onclick="answer(' + i + ', false)">Неверно</button>' +
+      '</div>' +
+      '<div class="feedback" id="fb' + i + '"></div>';
+    quiz.appendChild(div);
+  });
+}
+
+function answer(i, choice) {
+  const q = questions[i];
+  const btnT = document.getElementById('t' + i);
+  const btnF = document.getElementById('f' + i);
+  const fb = document.getElementById('fb' + i);
+  const correct = (choice === q.answer);
+
+  btnT.disabled = true;
+  btnF.disabled = true;
+
+  const correctBtn = q.answer ? btnT : btnF;
+  const chosenBtn = choice ? btnT : btnF;
+
+  correctBtn.classList.add('correct');
+  if (!correct) chosenBtn.classList.add('wrong');
+  document.getElementById('q' + i).classList.add(correct ? 'solved-true' : 'solved-false');
+
+  fb.classList.add('show', correct ? 'ok' : 'bad');
+  fb.innerHTML = (correct ? 'Правильно! ' : 'Ошибка. ') + q.explain;
+
+  if (correct) score++;
+  answered++;
+  document.getElementById('score').textContent = score;
+
+  if (answered === questions.length) showResult();
+}
+
+function showResult() {
+  const res = document.getElementById('result');
+  document.getElementById('finalScore').textContent = score + ' из 4';
+  let msg;
+  if (score === 4) msg = 'Блестяще! Вы отлично помните судьбу Валентина Тавлая.';
+  else if (score === 3) msg = 'Очень хорошо! Ещё один ответ — и будет идеально.';
+  else if (score === 2) msg = 'Неплохо, но стоит перечитать рассказ ещё раз.';
+  else msg = 'Перечитайте рассказ о Тавлае и попробуйте снова — всё получится!';
+  document.getElementById('finalMsg').textContent = msg;
+  res.classList.add('show');
+  res.scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+
+function restart() {
+  score = 0; answered = 0;
+  document.getElementById('score').textContent = '0';
+  document.getElementById('result').classList.remove('show');
+  render();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+render();
+</script>
+</body>
+</html>

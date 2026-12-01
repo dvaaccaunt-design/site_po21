@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Тест: Михла Сосновская</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: "Segoe UI", Arial, sans-serif;
+    background: linear-gradient(135deg, #2c3e50, #4a6741);
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+  }
+  .container {
+    background: #fff;
+    border-radius: 16px;
+    max-width: 640px;
+    width: 100%;
+    padding: 32px;
+    box-shadow: 0 12px 40px rgba(0,0,0,.35);
+  }
+  h1 { font-size: 22px; color: #2c3e50; text-align: center; margin-bottom: 6px; }
+  .subtitle { text-align: center; color: #7f8c8d; font-size: 14px; margin-bottom: 20px; }
+  .progress-wrap {
+    background: #e8ecf0; border-radius: 10px; height: 12px; margin-bottom: 8px; overflow: hidden;
+  }
+  .progress-bar {
+    height: 100%; width: 0%;
+    background: linear-gradient(90deg, #6a8f5f, #8aa86b);
+    border-radius: 10px; transition: width .35s ease;
+  }
+  .progress-text { text-align: center; font-size: 13px; color: #7f8c8d; margin-bottom: 18px; }
+  .hero-quote {
+    background: #f4f7f1; border-left: 4px solid #6a8f5f;
+    padding: 12px 16px; border-radius: 8px;
+    font-size: 14px; color: #34495e; font-style: italic; margin-bottom: 20px;
+  }
+  .question { font-size: 18px; color: #2c3e50; margin-bottom: 22px; line-height: 1.5; font-weight: 600; }
+  .btn-row { display: flex; gap: 14px; }
+  .btn {
+    flex: 1; padding: 16px 10px; font-size: 17px; font-weight: 600;
+    border: 2px solid #2c3e50; border-radius: 12px;
+    background: #fff; color: #2c3e50; cursor: pointer; transition: all .2s;
+  }
+  .btn:hover:not(:disabled) { background: #2c3e50; color: #fff; transform: translateY(-2px); }
+  .btn:disabled { cursor: default; }
+  .btn.correct {
+    background: #2e7d32; border-color: #2e7d32; color: #fff;
+  }
+  .btn.wrong {
+    background: #c62828; border-color: #c62828; color: #fff;
+  }
+  .btn.dim { opacity: .45; }
+  .feedback {
+    margin-top: 20px; padding: 16px; border-radius: 10px;
+    font-size: 15px; line-height: 1.55; display: none;
+  }
+  .feedback.ok  { display: block; background: #e8f5e9; border: 1px solid #a5d6a7; color: #1b5e20; }
+  .feedback.bad { display: block; background: #ffebee; border: 1px solid #ef9a9a; color: #b71c1c; }
+  .next-btn {
+    display: none; margin: 22px auto 0; padding: 13px 36px;
+    font-size: 16px; font-weight: 600; border: none; border-radius: 10px;
+    background: #2c3e50; color: #fff; cursor: pointer; transition: background .2s;
+  }
+  .next-btn:hover { background: #1a252f; }
+  .final-score { font-size: 44px; text-align: center; color: #2c3e50; margin: 12px 0 4px; font-weight: 700; }
+  .final-verdict { text-align: center; font-size: 17px; color: #4a6741; margin-bottom: 18px; }
+  .answers-list { list-style: none; }
+  .answers-list li {
+    padding: 9px 12px; margin-bottom: 8px; border-radius: 8px;
+    font-size: 14px; line-height: 1.45;
+  }
+  .answers-list .right { background: #e8f5e9; }
+  .answers-list .fail  { background: #ffebee; }
+  .restart { display: block; margin: 22px auto 0; padding: 13px 40px; font-size: 16px;
+    font-weight: 600; border: 2px solid #2c3e50; border-radius: 10px;
+    background: #fff; color: #2c3e50; cursor: pointer; }
+  .restart:hover { background: #2c3e50; color: #fff; }
+  .memo { margin-top: 24px; text-align: center; font-size: 14px; color: #7f8c8d; font-style: italic; }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <!-- ЭКРАН ВОПРОСОВ -->
+  <div id="quiz">
+    <h1>Тест: Михла Сосновская</h1>
+    <p class="subtitle">Верно или неверно? Отвечай — и сразу узнавай результат</p>
+    <div class="progress-wrap"><div class="progress-bar" id="bar"></div></div>
+    <p class="progress-text" id="progressText">Вопрос 1 из 4</p>
+    <div class="hero-quote">«Теперь она хранится в Музее еврейского сопротивления в Новогрудке. Я прошу об одном: помните».</div>
+    <p class="question" id="question"></p>
+    <div class="btn-row">
+      <button class="btn" id="btnTrue" onclick="answer(true)">Верно</button>
+      <button class="btn" id="btnFalse" onclick="answer(false)">Неверно</button>
+    </div>
+    <div class="feedback" id="feedback"></div>
+    <button class="next-btn" id="nextBtn" onclick="nextQuestion()">Следующий вопрос →</button>
+  </div>
+
+  <!-- ЭКРАН РЕЗУЛЬТАТА -->
+  <div id="result" style="display:none">
+    <h1>Тест завершён!</h1>
+    <div class="final-score" id="scoreText"></div>
+    <p class="final-verdict" id="verdictText"></p>
+    <ul class="answers-list" id="answersList"></ul>
+    <button class="restart" onclick="restart()">Пройти ещё раз</button>
+    <p class="memo">Я прошу об одном: помните.</p>
+  </div>
+
+</div>
+
+<script>
+const questions = [
+  {
+    q: "Михла Сосновская жила в Новогрудке, когда пришли немцы, и её семью заперли в гетто.",
+    correct: true,
+    explain: "Верно. Михле было двенадцать лет, она жила в Новогрудке, и её семью заперли в гетто."
+  },
+  {
+    q: "В гетто у Михлы остались школа, игры и спокойные вечера.",
+    correct: false,
+    explain: "Неверно. По её воспоминаниям, исчезли школа, игры и спокойные вечера — остались страх и голод."
+  },
+  {
+    q: "Михла решилась бежать в лес, но на улице её схватили и расстреляли.",
+    correct: true,
+    explain: "Верно. Она очень хотела жить и попыталась бежать в лес, но на улице её схватили и расстреляли."
+  },
+  {
+    q: "26 сентября 2017 года на месте бывшего гетто открыли памятник детям, погибшим в Холокосте: девочка в костюме ангела рядом с деревом жизни с обрубленными ветвями.",
+    correct: true,
+    explain: "Верно. Памятник открыли 26 сентября 2017 года, и Михла была одной из тех, о ком он напоминает."
+  }
+];
+
+let current = 0;
+let score = 0;
+let userAnswers = [];
+
+function renderQuestion() {
+  const q = questions[current];
+  document.getElementById("question").textContent = (current + 1) + ". " + q.q;
+  document.getElementById("bar").style.width = ((current) / questions.length * 100) + "%";
+  document.getElementById("progressText").textContent = "Вопрос " + (current + 1) + " из " + questions.length;
+  document.getElementById("btnTrue").disabled = false;
+  document.getElementById("btnFalse").disabled = false;
+  document.getElementById("btnTrue").className = "btn";
+  document.getElementById("btnFalse").className = "btn";
+  document.getElementById("feedback").className = "feedback";
+  document.getElementById("feedback").style.display = "none";
+  document.getElementById("nextBtn").style.display = "none";
+}
+
+function answer(userChoice) {
+  const q = questions[current];
+  const isRight = userChoice === q.correct;
+  if (isRight) score++;
+  userAnswers.push({ q: q.q, userChoice, isRight, explain: q.explain });
+
+  const t = document.getElementById("btnTrue");
+  const f = document.getElementById("btnFalse");
+  t.disabled = true; f.disabled = true;
+
+  const correctBtn = q.correct ? t : f;
+  const otherBtn   = q.correct ? f : t;
+  correctBtn.className = "btn correct";
+  otherBtn.className = "btn dim";
+
+  const fb = document.getElementById("feedback");
+  fb.style.display = "block";
+  if (isRight) {
+    fb.className = "feedback ok";
+    fb.innerHTML = "✅ <b>Правильно!</b> " + q.explain;
+  } else {
+    fb.className = "feedback bad";
+    fb.innerHTML = "❌ <b>Неверно.</b> " + q.explain;
+  }
+
+  document.getElementById("bar").style.width = ((current + 1) / questions.length * 100) + "%";
+  document.getElementById("nextBtn").style.display = "block";
+}
+
+function nextQuestion() {
+  current++;
+  if (current < questions.length) {
+    renderQuestion();
+  } else {
+    showResult();
+  }
+}
+
+function showResult() {
+  document.getElementById("quiz").style.display = "none";
+  document.getElementById("result").style.display = "block";
+  document.getElementById("scoreText").textContent = score + " из " + questions.length;
+  let verdict;
+  if (score === questions.length) verdict = "Отлично! Ты помнишь — и это главное.";
+  else if (score >= questions.length / 2) verdict = "Хороший результат. Помни о ней — это её просьба.";
+  else verdict = "Стоит перечитать её историю ещё раз. Память — лучшая награда.";
+  document.getElementById("verdictText").textContent = verdict;
+
+  const list = document.getElementById("answersList");
+  list.innerHTML = "";
+  userAnswers.forEach((a, i) => {
+    const li = document.createElement("li");
+    li.className = a.isRight ? "right" : "fail";
+    li.innerHTML = (a.isRight ? "✅" : "❌") + " <b>" + (i + 1) + ".</b> " + a.q +
+      "<br><small>Твой ответ: " + (a.userChoice ? "Верно" : "Неверно") + " · Правильный ответ: " + (questions[i].correct ? "Верно" : "Неверно") + "</small>";
+    list.appendChild(li);
+  });
+}
+
+function restart() {
+  current = 0;
+  score = 0;
+  userAnswers = [];
+  document.getElementById("result").style.display = "none";
+  document.getElementById("quiz").style.display = "block";
+  renderQuestion();
+}
+
+renderQuestion();
+</script>
+</body>
+</html>

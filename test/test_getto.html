@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Тест: герои Новогрудского гетто</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    background: linear-gradient(160deg, #1e2a3a 0%, #2c3e50 100%);
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    padding: 24px 12px;
+    color: #fff;
+  }
+  .container {
+    width: 100%;
+    max-width: 640px;
+    background: #fff;
+    color: #222;
+    border-radius: 16px;
+    padding: 28px 24px;
+    box-shadow: 0 10px 30px rgba(0,0,0,.35);
+  }
+  .hero-label {
+    display: inline-block;
+    background: #2c5f8a;
+    color: #fff;
+    padding: 4px 14px;
+    border-radius: 999px;
+    font-size: 14px;
+    margin-bottom: 12px;
+  }
+  h1 { font-size: 22px; margin-bottom: 6px; color: #1e2a3a; }
+  .progress { font-size: 14px; color: #666; margin-bottom: 18px; }
+  .progress-bar { height: 8px; background: #e3e8ee; border-radius: 6px; overflow: hidden; margin-bottom: 20px; }
+  .progress-fill { height: 100%; width: 0%; background: #2c5f8a; transition: width .3s; }
+  .question { font-size: 18px; line-height: 1.5; margin-bottom: 20px; }
+  .btn-row { display: flex; gap: 12px; }
+  button {
+    flex: 1;
+    padding: 14px;
+    font-size: 17px;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    font-weight: 600;
+    transition: transform .1s, opacity .2s;
+  }
+  button:hover { transform: translateY(-2px); }
+  .btn-true { background: #2e7d32; color: #fff; }
+  .btn-false { background: #c62828; color: #fff; }
+  button:disabled { cursor: default; opacity: .55; transform: none; }
+  .feedback {
+    margin-top: 18px;
+    padding: 14px 16px;
+    border-radius: 10px;
+    font-size: 16px;
+    line-height: 1.45;
+    display: none;
+  }
+  .feedback.ok { background: #e6f4e8; border-left: 5px solid #2e7d32; color: #1b3d1e; }
+  .feedback.bad { background: #fdecea; border-left: 5px solid #c62828; color: #4a1210; }
+  .next-btn {
+    margin-top: 18px;
+    background: #2c5f8a;
+    color: #fff;
+    width: 100%;
+    display: none;
+  }
+  .result { text-align: center; display: none; }
+  .result h2 { color: #1e2a3a; margin-bottom: 10px; }
+  .score { font-size: 40px; font-weight: 700; color: #2c5f8a; margin: 10px 0; }
+  .result-list { text-align: left; margin: 18px 0; font-size: 15px; line-height: 1.7; }
+  .restart { background: #2c5f8a; color: #fff; width: 100%; }
+  @media (max-width: 480px) { .btn-row { flex-direction: column; } }
+</style>
+</head>
+<body>
+<div class="container">
+  <div id="quiz">
+    <span class="hero-label" id="heroLabel"></span>
+    <h1>Тест: герои Новогрудского гетто</h1>
+    <div class="progress" id="progressText"></div>
+    <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+    <div class="question" id="questionText"></div>
+    <div class="btn-row">
+      <button class="btn-true" id="btnTrue" onclick="answer(true)">Верно</button>
+      <button class="btn-false" id="btnFalse" onclick="answer(false)">Неверно</button>
+    </div>
+    <div class="feedback" id="feedback"></div>
+    <button class="next-btn" id="nextBtn" onclick="nextQuestion()">Следующий вопрос →</button>
+  </div>
+
+  <div class="result" id="result">
+    <h2>Тест завершён!</h2>
+    <div class="score" id="score"></div>
+    <p id="verdict"></p>
+    <div class="result-list" id="resultList"></div>
+    <button class="restart" onclick="startQuiz()">Пройти ещё раз</button>
+  </div>
+</div>
+
+<script>
+const questions = [
+  { hero: "Даниэль Осташинский",
+    q: "Даниэль Осташинский был председателем юденрата в Новогрудском гетто и одновременно участвовал в подпольном комитете.",
+    a: true,
+    expl: "Верно! Он совмещал официальную должность с тайной работой в подполье." },
+  { hero: "Даниэль Осташинский",
+    q: "Даниэль Осташинский лично вырыл подземный туннель для побега узников.",
+    a: false,
+    expl: "Неверно. Он вместе с товарищами организовал рытьё туннеля, но не делал это в одиночку." },
+  { hero: "Даниэль Осташинский",
+    q: "В ночь на 26 сентября 1943 года Даниэль вместе с более чем двумя сотнями узников сбежал через туннель к партизанам.",
+    a: true,
+    expl: "Верно! Это был ключевой момент побега из лагеря смерти." },
+  { hero: "Даниэль Осташинский",
+    q: "Даниэль Осташинский возглавлял еврейскую полицию в гетто.",
+    a: false,
+    expl: "Неверно. Главой еврейской полиции был Шлёма Якубович." },
+  { hero: "Шлёма Якубович",
+    q: "Шлёма Якубович был главой еврейской полиции в Новогрудском гетто.",
+    a: true,
+    expl: "Верно! Именно такова была его официальная должность." },
+  { hero: "Шлёма Якубович",
+    q: "Шлёма использовал своё положение, чтобы отбирать людей для рытья туннеля и добывать им дополнительную еду.",
+    a: true,
+    expl: "Верно! Так он помогал подпольному сопротивлению." },
+  { hero: "Шлёма Якубович",
+    q: "Побег 26 сентября 1943 года стал самым массовым и успешным побегом из гетто в оккупированной Европе.",
+    a: true,
+    expl: "Верно! Более двухсот заключённых вырвались на свободу." },
+  { hero: "Шлёма Якубович",
+    q: "Шлёма Якубович был главным инженером туннеля и составил его схему.",
+    a: false,
+    expl: "Неверно. Главным инженером туннеля был Бёрл Йоселевич." },
+  { hero: "Бёрл Йоселевич",
+    q: "До войны Бёрл Йоселевич работал фотографом в Новогрудке.",
+    a: true,
+    expl: "Верно! До войны он был фотографом." },
+  { hero: "Бёрл Йоселевич",
+    q: "В гетто Бёрл стал главным инженером туннеля: составил его схему и продумал систему вентиляции.",
+    a: true,
+    expl: "Верно! Всё это — его заслуга." },
+  { hero: "Бёрл Йоселевич",
+    q: "Бёрл благополучно добрался до партизан после побега 26 сентября 1943 года.",
+    a: false,
+    expl: "Неверно. Он погиб в засаде во время побега." },
+  { hero: "Бёрл Йоселевич",
+    q: "Благодаря работе Бёрла более двухсот человек смогли вырваться на свободу.",
+    a: true,
+    expl: "Верно! Его схема туннеля и вентиляция спасли сотни жизней." }
+];
+
+let current = 0;
+let score = 0;
+let answered = false;
+let userAnswers = [];
+
+function startQuiz() {
+  current = 0;
+  score = 0;
+  userAnswers = [];
+  document.getElementById("quiz").style.display = "block";
+  document.getElementById("result").style.display = "none";
+  showQuestion();
+}
+
+function showQuestion() {
+  answered = false;
+  const q = questions[current];
+  document.getElementById("heroLabel").textContent = q.hero;
+  document.getElementById("progressText").textContent = "Вопрос " + (current + 1) + " из " + questions.length;
+  document.getElementById("progressFill").style.width = (current / questions.length * 100) + "%";
+  document.getElementById("questionText").textContent = q.q;
+  document.getElementById("btnTrue").disabled = false;
+  document.getElementById("btnFalse").disabled = false;
+  const fb = document.getElementById("feedback");
+  fb.style.display = "none";
+  fb.className = "feedback";
+  document.getElementById("nextBtn").style.display = "none";
+}
+
+function answer(userChoice) {
+  if (answered) return;
+  answered = true;
+  const q = questions[current];
+  const correct = (userChoice === q.a);
+  if (correct) score++;
+  userAnswers.push({ hero: q.hero, question: q.q, correct: correct, answer: userChoice ? "Верно" : "Неверно", right: q.a ? "Верно" : "Неверно" });
+
+  document.getElementById("btnTrue").disabled = true;
+  document.getElementById("btnFalse").disabled = true;
+
+  const fb = document.getElementById("feedback");
+  fb.style.display = "block";
+  if (correct) {
+    fb.className = "feedback ok";
+    fb.innerHTML = "<b>✅ Правильно!</b><br>" + q.expl;
+  } else {
+    fb.className = "feedback bad";
+    fb.innerHTML = "<b>❌ Неправильно.</b> Правильный ответ: " + (q.a ? "Верно" : "Неверно") + ".<br>" + q.expl;
+  }
+  document.getElementById("nextBtn").style.display = "block";
+  document.getElementById("nextBtn").textContent = (current === questions.length - 1) ? "Показать результат →" : "Следующий вопрос →";
+}
+
+function nextQuestion() {
+  current++;
+  if (current < questions.length) {
+    showQuestion();
+  } else {
+    showResult();
+  }
+}
+
+function showResult() {
+  document.getElementById("quiz").style.display = "none";
+  const res = document.getElementById("result");
+  res.style.display = "block";
+  document.getElementById("progressFill").style.width = "100%";
+
+  const pct = Math.round(score / questions.length * 100);
+  document.getElementById("score").textContent = score + " / " + questions.length;
+  let verdict;
+  if (pct === 100) verdict = "Отлично! Все ответы верные — ты отлично знаешь эту историю.";
+  else if (pct >= 75) verdict = "Хороший результат! Почти всё верно.";
+  else if (pct >= 50) verdict = "Неплохо, но стоит перечитать историю героев ещё раз.";
+  else verdict = "Стоит внимательнее изучить рассказ об этих героях. Попробуй пройти тест снова!";
+  document.getElementById("verdict").textContent = verdict;
+
+  let list = "<b>Ваши ответы:</b><br>";
+  userAnswers.forEach((u, i) => {
+    list += (u.correct ? "✅ " : "❌ ") + (i + 1) + ". " + u.hero + " — ответ «" + u.answer + "»" + (u.correct ? "" : " (правильно: «" + u.right + "»)") + "<br>";
+  });
+  document.getElementById("resultList").innerHTML = list;
+}
+
+startQuiz();
+</script>
+</body>
+</html>

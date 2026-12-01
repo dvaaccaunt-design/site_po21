@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Тест: братья Бельские</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    background: linear-gradient(160deg, #1b3a2a 0%, #2e5d3f 60%, #3f7a52 100%);
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    padding: 24px 12px;
+    color: #fff;
+  }
+  .container {
+    background: #ffffff;
+    color: #222;
+    border-radius: 16px;
+    max-width: 560px;
+    width: 100%;
+    padding: 28px 24px 32px;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.35);
+  }
+  h1 { font-size: 22px; margin-bottom: 4px; color: #1b3a2a; }
+  .subtitle { font-size: 14px; color: #666; margin-bottom: 18px; }
+  .progress-wrap {
+    background: #e3efe6; border-radius: 8px; height: 10px; margin-bottom: 8px; overflow: hidden;
+  }
+  .progress-bar { height: 100%; background: #2e7d4f; width: 0%; transition: width .3s; }
+  .qcounter { font-size: 13px; color: #555; margin-bottom: 14px; }
+  .question {
+    font-size: 17px; line-height: 1.5; margin-bottom: 20px; font-weight: 600; color: #1a1a1a;
+  }
+  .btn-row { display: flex; gap: 12px; }
+  button {
+    flex: 1; padding: 14px 0; font-size: 16px; font-weight: 700;
+    border: none; border-radius: 10px; cursor: pointer; transition: all .2s;
+  }
+  .btn-true { background: #2e7d4f; color: #fff; }
+  .btn-false { background: #c0392b; color: #fff; }
+  button:hover:not(:disabled) { transform: translateY(-2px); filter: brightness(1.08); }
+  button:disabled { cursor: default; opacity: .85; }
+  .btn-true.correct { background: #1c9a4b; outline: 3px solid #b6ecc8; }
+  .btn-false.correct { background: #1c9a4b; outline: 3px solid #b6ecc8; }
+  .btn-true.wrong, .btn-false.wrong { background: #b03030; outline: 3px solid #f3c2c2; }
+  .btn-dim { opacity: .45; }
+  .feedback {
+    margin-top: 16px; padding: 14px; border-radius: 10px; font-size: 14.5px; line-height: 1.45;
+    display: none;
+  }
+  .feedback.ok { background: #e6f7ec; border: 1px solid #b6e2c4; color: #1a5c33; display: block; }
+  .feedback.no { background: #fdeceb; border: 1px solid #f0b8b3; color: #7c1f14; display: block; }
+  .feedback b.ans { display: block; margin-bottom: 6px; font-size: 15px; }
+  .next-btn {
+    margin-top: 16px; width: 100%; padding: 13px 0; font-size: 15px; font-weight: 700;
+    background: #1b3a2a; color: #fff; border: none; border-radius: 10px; cursor: pointer;
+    display: none;
+  }
+  .next-btn.show { display: block; }
+  .result { display: none; text-align: center; }
+  .score {
+    font-size: 46px; font-weight: 800; color: #1b3a2a; margin: 10px 0 4px;
+  }
+  .verdict { font-size: 17px; font-weight: 600; margin-bottom: 18px; }
+  .answers-list { text-align: left; font-size: 14px; line-height: 1.7; margin-bottom: 18px; }
+  .answers-list li { margin-bottom: 6px; }
+  .restart {
+    padding: 13px 26px; font-size: 15px; font-weight: 700;
+    background: #2e7d4f; color: #fff; border: none; border-radius: 10px; cursor: pointer;
+  }
+  .epilogue { margin-top: 22px; font-size: 14px; color: #555; font-style: italic; text-align: center; }
+</style>
+</head>
+<body>
+<div class="container">
+  <div id="quiz">
+    <h1>Тест: братья Бельские</h1>
+    <p class="subtitle">Тувья, Асаэль, Зусь и Арон — «лесной Иерусалим». Верно или неверно?</p>
+    <div class="progress-wrap"><div class="progress-bar" id="bar"></div></div>
+    <div class="qcounter" id="qcounter"></div>
+    <div class="question" id="qtext"></div>
+    <div class="btn-row">
+      <button class="btn-true" id="btnT" onclick="answer(true)">Верно</button>
+      <button class="btn-false" id="btnF" onclick="answer(false)">Неверно</button>
+    </div>
+    <div class="feedback" id="fb"></div>
+    <button class="next-btn" id="nextBtn" onclick="next()">Следующий вопрос →</button>
+  </div>
+
+  <div class="result" id="result">
+    <h1>Тест завершён!</h1>
+    <div class="score" id="score"></div>
+    <div class="verdict" id="verdict"></div>
+    <ol class="answers-list" id="alist"></ol>
+    <button class="restart" onclick="restart()">Пройти ещё раз</button>
+  </div>
+</div>
+
+<script>
+const questions = [
+  {
+    q: "Братья Бельские выросли в деревне Станкевичи под Новогрудком.",
+    answer: true,
+    exp: "Верно. Станкевичи — родная деревня Тувьи, Асаэля, Зуся и Арона Бельских."
+  },
+  {
+    q: "Партизанский отряд братьев Бельских принимал в лесном лагере только здоровых молодых бойцов.",
+    answer: false,
+    exp: "Неверно. Наоборот: их главным делом стало спасение людей — они принимали всех беглецов из гетто, включая стариков, женщин и детей."
+  },
+  {
+    q: "В лагере отряда Бельских были мастерские, школа и больница — его называли «лесным Иерусалимом».",
+    answer: true,
+    exp: "Верно. В Налибокской пуще братья построили целый лагерь с мастерскими, школой и больницей."
+  },
+  {
+    q: "Отряд Бельских только оборонялся и никогда не вел боевых действий.",
+    answer: false,
+    exp: "Неверно. Братья не только спасали людей, но и пускали под откос поезда, взрывали мосты и громили немецкие гарнизоны."
+  }
+];
+
+let current = 0, score = 0, userAnswers = [], answered = false;
+
+function render() {
+  answered = false;
+  document.getElementById("qcounter").textContent = "Вопрос " + (current + 1) + " из " + questions.length;
+  document.getElementById("bar").style.width = (current / questions.length * 100) + "%";
+  document.getElementById("qtext").textContent = questions[current].q;
+  document.getElementById("fb").className = "feedback";
+  document.getElementById("fb").innerHTML = "";
+  document.getElementById("nextBtn").className = "next-btn";
+  const t = document.getElementById("btnT"), f = document.getElementById("btnF");
+  t.disabled = false; f.disabled = false;
+  t.className = "btn-true"; f.className = "btn-false";
+}
+
+function answer(val) {
+  if (answered) return;
+  answered = true;
+  const correct = questions[current].answer;
+  const isRight = val === correct;
+  if (isRight) score++;
+  userAnswers.push({q: questions[current].q, right: isRight, val: val, correct: correct});
+
+  const t = document.getElementById("btnT"), f = document.getElementById("btnF");
+  t.disabled = true; f.disabled = true;
+  const goodBtn = correct ? t : f, badBtn = correct ? f : t;
+  goodBtn.className = goodBtn.classList.contains("btn-true") ? "btn-true correct" : "btn-false correct";
+  badBtn.className += " btn-dim";
+
+  const fb = document.getElementById("fb");
+  fb.className = "feedback " + (isRight ? "ok" : "no");
+  fb.innerHTML = "<b class='ans'>" + (isRight ? "✅ Правильно!" : "❌ Неправильно!") + "</b>" +
+    "Правильный ответ: <b>" + (correct ? "Верно" : "Неверно") + "</b>.<br>" + questions[current].exp;
+  document.getElementById("nextBtn").className = "next-btn show";
+  document.getElementById("nextBtn").textContent =
+    (current + 1 < questions.length) ? "Следующий вопрос →" : "Показать результат";
+}
+
+function next() {
+  current++;
+  if (current < questions.length) { render(); }
+  else { showResult(); }
+}
+
+function showResult() {
+  document.getElementById("quiz").style.display = "none";
+  document.getElementById("result").style.display = "block";
+  document.getElementById("bar").style.width = "100%";
+  document.getElementById("score").textContent = score + " из " + questions.length;
+  let v;
+  if (score === 4) v = "Отлично! Вы отлично знаете историю братьев Бельских 🏆";
+  else if (score === 3) v = "Очень хорошо! Почти всё верно.";
+  else if (score === 2) v = "Неплохо, но историю стоит повторить.";
+  else v = "Стоит перечитать историю братьев Бельских ещё раз.";
+  document.getElementById("verdict").textContent = v;
+  const ol = document.getElementById("alist");
+  ol.innerHTML = "";
+  userAnswers.forEach(function(a, i) {
+    const li = document.createElement("li");
+    li.innerHTML = (a.right ? "✅" : "❌") + " " + a.q;
+    ol.appendChild(li);
+  });
+}
+
+function restart() {
+  current = 0; score = 0; userAnswers = [];
+  document.getElementById("result").style.display = "none";
+  document.getElementById("quiz").style.display = "block";
+  render();
+}
+
+render();
+</script>
+</body>
+</html>
